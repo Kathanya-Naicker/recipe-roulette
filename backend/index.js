@@ -1,6 +1,7 @@
 const express = require('express')
 const cors = require('cors')
 const db = require('./db')
+const path = require('path')
 
 const app = express()
 app.use(cors())
@@ -167,7 +168,10 @@ app.post('/api/recipes/:id/uncooked', (req, res) => {
   res.json(getRecipeById(req.params.id))
 })
 
-const PORT = 3001
+// In production, Express also serves the built React app
+app.use(express.static(path.join(__dirname, '../frontend/dist')))
+
+const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })
