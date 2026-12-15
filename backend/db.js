@@ -26,6 +26,12 @@ db.exec(`
     );
     `)
 
+  // Migration: add times_cooked if the table doesn't have it yet
+const columns = db.prepare('PRAGMA table_info(recipes)').all().map(col => col.name)
+if (!columns.includes('times_cooked')) {
+  db.exec('ALTER TABLE recipes ADD COLUMN times_cooked INTEGER DEFAULT 0')
+}
+
 // Add some sample recipes the first time, so the app isn't empty
     const count = db.prepare('SELECT COUNT(*) AS total FROM recipes').get().total
 

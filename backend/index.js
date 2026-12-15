@@ -132,6 +132,30 @@ app.delete('/api/recipes/:id', (req, res) => {
   res.status(204).end()
 })
 
+// PATCH: flip a recipe between favourite and not favourite
+app.patch('/api/recipes/:id/favourite', (req, res) => {
+  const result = db
+    .prepare('UPDATE recipes SET is_favourite = 1 - is_favourite WHERE id = ?')
+    .run(req.params.id)
+
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Recipe not found' })
+  }
+  res.json(getRecipeById(req.params.id))
+})
+
+// POST: add 1 to the "times cooked" counter
+app.post('/api/recipes/:id/cooked', (req, res) => {
+  const result = db
+    .prepare('UPDATE recipes SET times_cooked = times_cooked + 1 WHERE id = ?')
+    .run(req.params.id)
+
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Recipe not found' })
+  }
+  res.json(getRecipeById(req.params.id))
+})
+
 const PORT = 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)

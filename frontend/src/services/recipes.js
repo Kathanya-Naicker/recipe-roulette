@@ -24,4 +24,12 @@ const getRandom = (filters) => {
     .then(response => response.data)
 }
 
-export default { getAll, create, update, remove, getRandom}
+const toggleFavourite = (id) => {
+  return axios.patch(`${baseUrl}/${id}/favourite`).then(response => response.data)
+}
+
+const markCooked = (id) => {
+  return axios.post(`${baseUrl}/${id}/cooked`).then(response => response.data)
+}
+
+export default { getAll, create, update, remove, getRandom, toggleFavourite, markCooked }

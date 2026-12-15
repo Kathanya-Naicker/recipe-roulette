@@ -1,11 +1,21 @@
-const RecipeCard = ({ recipe, onEdit, onDelete }) => {
+const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked }) => {
   const steps = recipe.instructions ? recipe.instructions.split('\n') : []
 
   return (
     <div className="recipe-card">
-      <h2>{recipe.name}</h2>
+      <div className="card-header">
+        <h2>{recipe.name}</h2>
+        <button
+          className="fav"
+          onClick={() => onToggleFavourite(recipe)}
+          title={recipe.is_favourite ? 'Remove from favourites' : 'Add to favourites'}
+        >
+          {recipe.is_favourite ? '⭐' : '☆'}
+        </button>
+      </div>
+
       <p className="meta">
-        {recipe.category} · {recipe.cook_time} min
+        {recipe.category} · {recipe.cook_time} min · cooked {recipe.times_cooked}×
       </p>
 
       <details>
@@ -25,6 +35,7 @@ const RecipeCard = ({ recipe, onEdit, onDelete }) => {
       </details>
 
       <div className="card-buttons">
+        <button onClick={() => onCooked(recipe)}>🍳 Cooked it!</button>
         <button className="secondary" onClick={() => onEdit(recipe.id)}>Edit</button>
         <button className="danger" onClick={() => onDelete(recipe)}>Delete</button>
       </div>

@@ -3,12 +3,13 @@ import recipeService from './services/recipes'
 import RecipeCard from './components/RecipeCard'
 import RecipeForm from './components/RecipeForm'
 import SpinPage from './components/SpinPage'
+import Dashboard from './components/Dashboard'
 
 const App = () => {
   const [recipes, setRecipes] = useState([])
   const [error, setError] = useState(null)
   const [editingId, setEditingId] = useState(null)
-  const [page, setPage] = useState('recipes') // 'recipes' or 'spin'
+  const [page, setPage] = useState('recipes') // 'recipes', 'spin' or 'dashboard'
 
   useEffect(() => {
     recipeService
@@ -58,6 +59,26 @@ const App = () => {
       .catch(() => setError('Could not delete the recipe.'))
   }
 
+  const toggleFavourite = (recipe) => {
+    recipeService
+      .toggleFavourite(recipe.id)
+      .then(saved => {
+        setRecipes(recipes.map(r => (r.id === saved.id ? saved : r)))
+        setError(null)
+      })
+      .catch(() => setError('Could not update the favourite.'))
+  }
+
+  const markCooked = (recipe) => {
+    recipeService
+      .markCooked(recipe.id)
+      .then(saved => {
+        setRecipes(recipes.map(r => (r.id === saved.id ? saved : r)))
+        setError(null)
+      })
+      .catch(() => setError('Could not update the cooked count.'))
+  }
+
   return (
     <div className="app">
       <header>
@@ -77,6 +98,12 @@ const App = () => {
           onClick={() => setPage('spin')}
         >
           🎰 Spin
+        </button>
+        <button
+          className={page === 'dashboard' ? 'tab active' : 'tab'}
+          onClick={() => setPage('dashboard')}
+        >
+          📊 Dashboard
         </button>
       </nav>
 
@@ -99,6 +126,8 @@ const App = () => {
                   recipe={recipe}
                   onEdit={setEditingId}
                   onDelete={deleteRecipe}
+                  onToggleFavourite={toggleFavourite}
+                  onCooked={markCooked}
                 />
               )
             )}
@@ -109,6 +138,8 @@ const App = () => {
       )}
 
       {page === 'spin' && <SpinPage recipes={recipes} />}
+
+      {page === 'dashboard' && <Dashboard recipes={recipes} />}
     </div>
   )
 }
