@@ -1,4 +1,4 @@
-const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked }) => {
+const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked, onUncooked }) => {
   const steps = recipe.instructions ? recipe.instructions.split('\n') : []
 
   return (
@@ -15,8 +15,20 @@ const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked }) =
       </div>
 
       <p className="meta">
-        {recipe.category} · {recipe.cook_time} min · cooked {recipe.times_cooked}×
+        {recipe.category} · {recipe.cook_time} min · cooked {recipe.times_cooked || 0}×
       </p>
+
+     <div className="cooked-row">
+        <span>🍳 Cooked {recipe.times_cooked || 0}×</span>
+        <button
+          className="undo"
+          onClick={() => onUncooked(recipe)}
+          disabled={!recipe.times_cooked}
+          title="Undo one cooked"
+        >
+          −
+        </button>
+      </div> 
 
       <details>
         <summary>Show recipe</summary>
@@ -34,7 +46,7 @@ const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked }) =
         ))}
       </details>
 
-      <div className="card-buttons">
+        <div className="card-buttons">
         <button onClick={() => onCooked(recipe)}>🍳 Cooked it!</button>
         <button className="secondary" onClick={() => onEdit(recipe.id)}>Edit</button>
         <button className="danger" onClick={() => onDelete(recipe)}>Delete</button>

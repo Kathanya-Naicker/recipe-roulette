@@ -78,6 +78,16 @@ const App = () => {
       })
       .catch(() => setError('Could not update the cooked count.'))
   }
+  
+    const markUncooked = (recipe) => {
+    recipeService
+      .markUncooked(recipe.id)
+      .then(saved => {
+        setRecipes(recipes.map(r => (r.id === saved.id ? saved : r)))
+        setError(null)
+      })
+      .catch(() => setError('Could not update the cooked count.'))
+  }
 
   return (
     <div className="app">
@@ -128,6 +138,7 @@ const App = () => {
                   onDelete={deleteRecipe}
                   onToggleFavourite={toggleFavourite}
                   onCooked={markCooked}
+                  onUncooked={markUncooked}
                 />
               )
             )}

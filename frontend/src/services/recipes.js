@@ -32,4 +32,11 @@ const markCooked = (id) => {
   return axios.post(`${baseUrl}/${id}/cooked`).then(response => response.data)
 }
 
-export default { getAll, create, update, remove, getRandom, toggleFavourite, markCooked }
+const markUncooked = (id) => {
+  return axios.post(`${baseUrl}/${id}/uncooked`).then(response => response.data)
+}
+
+export default {
+  getAll, create, update, remove, getRandom,
+  toggleFavourite, markCooked, markUncooked
+}

@@ -2,8 +2,7 @@ const Dashboard = ({ recipes }) => {
   const favourites = recipes.filter(r => r.is_favourite === 1)
 
   // reduce walks through the list and adds up one number
-  const totalCooked = recipes.reduce((sum, r) => sum + r.times_cooked, 0)
-
+  const totalCooked = recipes.reduce((sum, r) => sum + (r.times_cooked || 0), 0)
   // reduce again, this time keeping track of the recipe with the highest count
   const mostCooked = recipes.reduce(
     (best, r) => (!best || r.times_cooked > best.times_cooked ? r : best),

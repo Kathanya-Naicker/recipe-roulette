@@ -279,3 +279,40 @@ button.fav:hover {
   padding-left: 1.25rem;
   text-transform: capitalize;
 }
+
+.card-buttons {
+  flex-wrap: wrap;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cooked counter with small round undo button */
+.cooked-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  color: #8a6d55;
+  font-size: 0.9rem;
+}
+
+button.undo {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  background: #f1e4d6;
+  color: #2b2118;
+  font-size: 1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button.undo:hover:not(:disabled) {
+  background: #e6d3bf;
+}
