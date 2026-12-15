@@ -74,6 +74,47 @@ app.post('/api/recipes', (req, res) => {
   res.status(201).json(getRecipeById(result.lastInsertRowid))
 })
 
+// PUT: update a recipe
+app.put('/api/recipes/:id', (req, res) => {
+  const { name, category, cook_time, instructions, ingredients } = req.body
+  const id = req.params.id
+
+  if (!name) {
+    return res.status(400).json({ error: 'name is required' })
+  }
+
+  const existing = db.prepare('SELECT id FROM recipes WHERE id = ?').get(id)
+  if (!existing) {
+    return res.status(404).json({ error: 'Recipe not found' })
+  }
+
+  // A transaction means "do all of these steps, or none of them"
+  const updateRecipe = db.transaction(() => {
+    db.prepare(
+      'UPDATE recipes SET name = ?, category = ?, cook_time = ?, instructions = ? WHERE id = ?'
+    ).run(name, category, cook_time, instructions, id)
+
+    // Simplest way to edit ingredients: delete the old ones, insert the new list
+    db.prepare('DELETE FROM ingredients WHERE recipe_id = ?').run(id)
+    const insertIngredient = db.prepare('INSERT INTO ingredients (recipe_id, name) VALUES (?, ?)')
+    for (const ingredient of ingredients || []) {
+      insertIngredient.run(id, ingredient)
+    }
+  })
+  updateRecipe()
+
+  res.json(getRecipeById(id))
+})
+
+// DELETE: remove a recipe (its ingredients go too, thanks to ON DELETE CASCADE)
+app.delete('/api/recipes/:id', (req, res) => {
+  const result = db.prepare('DELETE FROM recipes WHERE id = ?').run(req.params.id)
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Recipe not found' })
+  }
+  res.status(204).end()
+})
+
 const PORT = 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)

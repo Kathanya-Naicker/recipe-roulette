@@ -6,8 +6,8 @@ import RecipeForm from './components/RecipeForm'
 const App = () => {
   const [recipes, setRecipes] = useState([])
   const [error, setError] = useState(null)
+  const [editingId, setEditingId] = useState(null) // which recipe is being edited (if any)
 
-  // Runs once when the page loads: fetch all recipes
   useEffect(() => {
     recipeService
       .getAll()
@@ -29,6 +29,34 @@ const App = () => {
       })
   }
 
+  const updateRecipe = (id, updatedRecipe) => {
+    return recipeService
+      .update(id, updatedRecipe)
+      .then(saved => {
+        // replace the old version with the saved one, keep the rest
+        setRecipes(recipes.map(r => (r.id === id ? saved : r)))
+        setEditingId(null)
+        setError(null)
+        return true
+      })
+      .catch(() => {
+        setError('Could not update the recipe.')
+        return false
+      })
+  }
+
+  const deleteRecipe = (recipe) => {
+    if (!window.confirm(`Delete "${recipe.name}"?`)) return
+
+    recipeService
+      .remove(recipe.id)
+      .then(() => {
+        setRecipes(recipes.filter(r => r.id !== recipe.id))
+        setError(null)
+      })
+      .catch(() => setError('Could not delete the recipe.'))
+  }
+
   return (
     <div className="app">
       <header>
@@ -39,12 +67,26 @@ const App = () => {
       {error && <p className="error">{error}</p>}
 
       <div className="recipe-grid">
-        {recipes.map(recipe => (
-          <RecipeCard key={recipe.id} recipe={recipe} />
-        ))}
+        {recipes.map(recipe =>
+          recipe.id === editingId ? (
+            <RecipeForm
+              key={recipe.id}
+              recipe={recipe}
+              onSave={(updated) => updateRecipe(recipe.id, updated)}
+              onCancel={() => setEditingId(null)}
+            />
+          ) : (
+            <RecipeCard
+              key={recipe.id}
+              recipe={recipe}
+              onEdit={setEditingId}
+              onDelete={deleteRecipe}
+            />
+          )
+        )}
       </div>
 
-      <RecipeForm onAdd={addRecipe} />
+      <RecipeForm onSave={addRecipe} />
     </div>
   )
 }

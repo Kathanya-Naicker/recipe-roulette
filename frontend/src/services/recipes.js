@@ -10,4 +10,12 @@ const create = (newRecipe) => {
   return axios.post(baseUrl, newRecipe).then(response => response.data)
 }
 
-export default { getAll, create }
+const update = (id, updatedRecipe) => {
+  return axios.put(`${baseUrl}/${id}`, updatedRecipe).then(response => response.data)
+}
+
+const remove = (id) => {
+  return axios.delete(`${baseUrl}/${id}`)
+}
+
+export default { getAll, create, update, remove}
