@@ -136,7 +136,8 @@ app.delete('/api/recipes/:id', (req, res) => {
 // PATCH: flip a recipe between favourite and not favourite
 app.patch('/api/recipes/:id/favourite', (req, res) => {
   const result = db
-  .prepare('UPDATE recipes SET times_cooked = COALESCE(times_cooked, 0) + 1 WHERE id = ?')    .run(req.params.id)
+    .prepare('UPDATE recipes SET is_favourite = 1 - is_favourite WHERE id = ?')
+    .run(req.params.id)
 
   if (result.changes === 0) {
     return res.status(404).json({ error: 'Recipe not found' })

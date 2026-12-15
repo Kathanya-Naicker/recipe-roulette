@@ -6,12 +6,11 @@ const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked, onU
       <div className="card-header">
         <h2>{recipe.name}</h2>
         <button
-          className="fav"
-          onClick={() => onToggleFavourite(recipe)}
-          title={recipe.is_favourite ? 'Remove from favourites' : 'Add to favourites'}
-        >
-          {recipe.is_favourite ? '⭐' : '☆'}
-        </button>
+           className="fav"
+           onClick={() => onToggleFavourite(recipe)}
+          >
+           {recipe.is_favourite ? '⭐' : '☆'}
+      </button>
       </div>
 
       <p className="meta">
@@ -47,8 +46,7 @@ const RecipeCard = ({ recipe, onEdit, onDelete, onToggleFavourite, onCooked, onU
       </details>
 
         <div className="card-buttons">
-        <button onClick={() => onCooked(recipe)}>🍳 Cooked it!</button>
-        <button className="secondary" onClick={() => onEdit(recipe.id)}>Edit</button>
+        <button onClick={() => onCooked(recipe)}>🍳 Cooked it!</button>        <button className="secondary" onClick={() => onEdit(recipe.id)}>Edit</button>
         <button className="danger" onClick={() => onDelete(recipe)}>Delete</button>
       </div>
     </div>

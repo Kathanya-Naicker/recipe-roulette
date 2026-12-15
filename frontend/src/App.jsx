@@ -59,7 +59,7 @@ const App = () => {
       .catch(() => setError('Could not delete the recipe.'))
   }
 
-  const toggleFavourite = (recipe) => {
+    const toggleFavourite = (recipe) => {
     recipeService
       .toggleFavourite(recipe.id)
       .then(saved => {
