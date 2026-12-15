@@ -18,4 +18,10 @@ const remove = (id) => {
   return axios.delete(`${baseUrl}/${id}`)
 }
 
-export default { getAll, create, update, remove}
+const getRandom = (filters) => {
+  return axios
+    .get(`${baseUrl}/random`, { params: filters })
+    .then(response => response.data)
+}
+
+export default { getAll, create, update, remove, getRandom}

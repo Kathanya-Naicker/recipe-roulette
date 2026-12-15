@@ -38,9 +38,26 @@ app.get('/api/recipes', (req, res) => {
 // GET a random recipe 🎰
 // This MUST come before /api/recipes/:id (explained below)
 app.get('/api/recipes/random', (req, res) => {
-  const recipe = db.prepare('SELECT * FROM recipes ORDER BY RANDOM() LIMIT 1').get()
+  const { category, maxTime } = req.query
+
+  // Build the SQL step by step, adding a filter only if it was asked for
+  let sql = 'SELECT * FROM recipes WHERE 1=1'
+  const params = []
+
+  if (category) {
+    sql += ' AND category = ?'
+    params.push(category)
+  }
+  if (maxTime) {
+    sql += ' AND cook_time <= ?'
+    params.push(Number(maxTime))
+  }
+
+  sql += ' ORDER BY RANDOM() LIMIT 1'
+
+  const recipe = db.prepare(sql).get(...params)
   if (!recipe) {
-    return res.status(404).json({ error: 'No recipes yet' })
+    return res.status(404).json({ error: 'No recipes match' })
   }
   res.json({ ...recipe, ingredients: getIngredients(recipe.id) })
 })

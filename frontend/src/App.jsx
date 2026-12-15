@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react'
 import recipeService from './services/recipes'
 import RecipeCard from './components/RecipeCard'
 import RecipeForm from './components/RecipeForm'
+import SpinPage from './components/SpinPage'
 
 const App = () => {
   const [recipes, setRecipes] = useState([])
   const [error, setError] = useState(null)
-  const [editingId, setEditingId] = useState(null) // which recipe is being edited (if any)
+  const [editingId, setEditingId] = useState(null)
+  const [page, setPage] = useState('recipes') // 'recipes' or 'spin'
 
   useEffect(() => {
     recipeService
@@ -33,7 +35,6 @@ const App = () => {
     return recipeService
       .update(id, updatedRecipe)
       .then(saved => {
-        // replace the old version with the saved one, keep the rest
         setRecipes(recipes.map(r => (r.id === id ? saved : r)))
         setEditingId(null)
         setError(null)
@@ -64,29 +65,50 @@ const App = () => {
         <p>Can't decide what to cook? Let the app decide.</p>
       </header>
 
+      <nav className="tabs">
+        <button
+          className={page === 'recipes' ? 'tab active' : 'tab'}
+          onClick={() => setPage('recipes')}
+        >
+          📖 Recipes
+        </button>
+        <button
+          className={page === 'spin' ? 'tab active' : 'tab'}
+          onClick={() => setPage('spin')}
+        >
+          🎰 Spin
+        </button>
+      </nav>
+
       {error && <p className="error">{error}</p>}
 
-      <div className="recipe-grid">
-        {recipes.map(recipe =>
-          recipe.id === editingId ? (
-            <RecipeForm
-              key={recipe.id}
-              recipe={recipe}
-              onSave={(updated) => updateRecipe(recipe.id, updated)}
-              onCancel={() => setEditingId(null)}
-            />
-          ) : (
-            <RecipeCard
-              key={recipe.id}
-              recipe={recipe}
-              onEdit={setEditingId}
-              onDelete={deleteRecipe}
-            />
-          )
-        )}
-      </div>
+      {page === 'recipes' && (
+        <>
+          <div className="recipe-grid">
+            {recipes.map(recipe =>
+              recipe.id === editingId ? (
+                <RecipeForm
+                  key={recipe.id}
+                  recipe={recipe}
+                  onSave={(updated) => updateRecipe(recipe.id, updated)}
+                  onCancel={() => setEditingId(null)}
+                />
+              ) : (
+                <RecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  onEdit={setEditingId}
+                  onDelete={deleteRecipe}
+                />
+              )
+            )}
+          </div>
 
-      <RecipeForm onSave={addRecipe} />
+          <RecipeForm onSave={addRecipe} />
+        </>
+      )}
+
+      {page === 'spin' && <SpinPage recipes={recipes} />}
     </div>
   )
 }
